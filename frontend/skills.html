@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Skills</title>
+<style>
+/* Base Styles */
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background 0.5s ease, color 0.5s ease; }
+.skills-card { padding: 25px; border-radius: 15px; max-width: 600px; margin: 60px auto 30px; transition: all 0.5s ease, transform 0.2s ease-in-out; box-shadow: 0 6px 15px rgba(0,0,0,0.4); }
+.skills-card:hover { transform: translateY(-5px); }
+ul, ol { text-align: left; padding: 0; margin-top: 15px; }
+ul { list-style: none; }
+li { margin: 10px 0; padding: 12px 16px; border-radius: 8px; font-weight: 600; display: flex; align-items: center; transition: all 0.3s; box-shadow: 0 3px 6px rgba(0,0,0,0.2); }
+li::before { content: "✔"; margin-right: 12px; font-size: 1.1em; }
+li:hover { transform: translateX(5px); }
+.btn-container { margin-top: 25px; display: flex; justify-content: center; gap: 15px; }
+button { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+button:hover { transform: scale(1.05); }
+
+/* Theme Variables */
+:root{
+  --bg-primary: #222831;
+  --bg-secondary: #393E46;
+  --text-primary: #DFD0B8;
+  --text-secondary: #948979;
+  --button-bg: #948979;
+  --button-text: #222831;
+  --li-bg: #DFD0B8;
+  --li-text: #222831;
+  --li-hover-bg: #BFAF92;
+  --li-check: #4CAF50;
+  --shadow-color: rgba(0,0,0,0.4);
+}
+
+/* Six Themes */
+body.dark-theme { --bg-primary:#222831; --bg-secondary:#393E46; --text-primary:#DFD0B8; --button-bg:#948979; --li-bg:#DFD0B8; --li-hover-bg:#BFAF92; --li-check:#4CAF50; }
+body.light-theme { --bg-primary:#f0f0f0; --bg-secondary:#ffffff; --text-primary:#222831; --button-bg:#4CAF50; --button-text:#fff; --li-bg:#e0e0e0; --li-hover-bg:#c4e0c9; --li-check:#2e7d32; }
+body.sepia-theme { --bg-primary:#f4ecd8; --bg-secondary:#fdf6e3; --text-primary:#5b4636; --button-bg:#c19a6b; --button-text:#fff; --li-bg:#cfc0a5; --li-hover-bg:#d6b97a; --li-check:#8B5E3C; }
+body.ocean-theme { --bg-primary:#001f3f; --bg-secondary:#0074D9; --text-primary:#ffffff; --button-bg:#39CCCC; --button-text:#001f3f; --li-bg:#1f7ea0; --li-hover-bg:#39CCCC; --li-check:#00CED1; }
+body.forest-theme { --bg-primary:#1b4332; --bg-secondary:#2d6a4f; --text-primary:#d8f3dc; --button-bg:#40916c; --button-text:#fff; --li-bg:#74c69d; --li-hover-bg:#40916c; --li-check:#2d6a4f; }
+body.candy-theme { --bg-primary:#ffe6f0; --bg-secondary:#ffb3d9; --text-primary:#660033; --button-bg:#ff66b2; --button-text:#fff; --li-bg:#ff99cc; --li-hover-bg:#ff66b2; --li-check:#cc0066; }
+
+/* Apply theme variables */
+body { background-color: var(--bg-primary); color: var(--text-primary); }
+.skills-card { background-color: var(--bg-secondary); box-shadow: 0 6px 15px var(--shadow-color); }
+li { background-color: var(--li-bg); color: var(--li-text); }
+li::before { color: var(--li-check); }
+button { background-color: var(--button-bg); color: var(--button-text); }
+
+/* Theme toggle button */
+#theme-toggle{position:fixed;top:16px;right:16px;z-index:10;padding:0.3rem 0.8rem;border-radius:8px;border:1px solid var(--li-check);cursor:pointer;font-size:1.5rem;transition:transform 0.3s;}
+#theme-toggle:hover{transform:scale(1.2);}
+</style>
+</head>
+<body class="dark-theme">
+
+<h1 style="text-align:center;">🎓 Career Details</h1>
+<div class="skills-card">
+  <h2 id="careerTitle"></h2>
+  <h3>Required Skills</h3>
+  <ul id="skillsList"></ul>
+  <h3>Short-Term Plan</h3>
+  <ol id="planList"></ol>
+  <div class="btn-container">
+    <button onclick="window.location.href='index.html'">🏠 Back to Home</button>
+    <button onclick="downloadPDF()">📄 Download PDF</button>
+  </div>
+</div>
+
+<button id="theme-toggle" aria-label="Toggle Theme">🌙</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// Load career data
+const data = JSON.parse(localStorage.getItem("careerSkills"));
+if(data){
+  document.getElementById("careerTitle").textContent = data.career;
+  const skillsList = document.getElementById("skillsList");
+  data.skills?.forEach(s => { const li=document.createElement("li"); li.textContent=s; skillsList.appendChild(li); });
+  const planList = document.getElementById("planList");
+  data.shortTermPlan?.forEach(s => { const li=document.createElement("li"); li.textContent=s; planList.appendChild(li); });
+}
+
+// PDF Function
+async function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(18); doc.setFont("helvetica","bold"); doc.text("Career Report",20,20);
+  if(data){
+    doc.setFontSize(14); doc.text(`Career: ${data.career}`,20,35);
+    let y=50;
+    doc.setFont("helvetica","bold"); doc.text("Required Skills:",20,y); y+=10;
+    doc.setFont("helvetica","normal");
+    data.skills?.forEach((s,i)=>{ doc.text(`${i+1}. ${s}`,25,y); y+=10; });
+    y+=10; doc.setFont("helvetica","bold"); doc.text("Short-Term Plan:",20,y); y+=10;
+    doc.setFont("helvetica","normal");
+    data.shortTermPlan?.forEach((s,i)=>{ doc.text(`${i+1}. ${s}`,25,y); y+=10; });
+  }
+  doc.save("career_report.pdf");
+}
+
+// Theme toggle logic
+const themes = ["dark-theme","light-theme","sepia-theme","ocean-theme","forest-theme","candy-theme"];
+let currentTheme = 0;
+const toggleBtn = document.getElementById("theme-toggle");
+toggleBtn.addEventListener("click",()=>{
+  document.body.className = themes[currentTheme];
+  toggleBtn.textContent = currentTheme===0?"🌙":currentTheme===1?"☀":currentTheme===2?"🎡":currentTheme===3?"🌊":currentTheme===4?"🌲":"🍭";
+  currentTheme = (currentTheme+1)%themes.length;
+});
+</script>
+</body>
+</html>
+

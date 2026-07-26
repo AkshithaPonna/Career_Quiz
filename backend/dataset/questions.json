@@ -1,0 +1,10 @@
+[
+  {
+    "question": "Which subject do you enjoy the most?",
+    "options": ["Maths", "Science", "Arts", "Sports"]
+  },
+  {
+    "question": "Do you prefer working with people or alone?",
+    "options": ["With people", "Alone", "Both", "Depends"]
+  }
+]

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Career Explorer</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<meta name="description" content="Try careers before you choose. Explore with themes, quotes, and a smooth CTA." />
+<meta name="color-scheme" content="dark light" />
+
+<style>
+  :root{
+    --bg-primary:#222831; --bg-secondary:#393E46;
+    --text-primary:#DFD0B8; --text-secondary:#948979;
+    --button-bg:#948979; --button-text:#222831;
+    --border-color:#948979;
+    --shadow-color:rgba(0,0,0,0.2); --shadow-color-hover:rgba(0,0,0,0.25);
+    --glow-color:rgba(223,208,184,0.8);
+  }
+  body.light-theme { --bg-primary:#f5f5f5; --bg-secondary:#ffffff; --text-primary:#333; --text-secondary:#666; --button-bg:#4a90e2; --button-text:#fff; --border-color:#e0e0e0; --shadow-color:rgba(0,0,0,0.1); --shadow-color-hover:rgba(0,0,0,0.15); --glow-color:rgba(74,144,226,0.55); }
+  body.sepia-theme { --bg-primary:#f4ecd8; --bg-secondary:#fdf6e3; --text-primary:#5b4636; --text-secondary:#7c6a54; --button-bg:#c19a6b; --button-text:#fff; --border-color:#d6c3a5; --shadow-color:rgba(91,70,54,0.2); --shadow-color-hover:rgba(91,70,54,0.3); --glow-color:rgba(193,154,107,0.6); }
+  body.ocean-theme { --bg-primary:#001f3f; --bg-secondary:#0074D9; --text-primary:#ffffff; --text-secondary:#d1ecf1; --button-bg:#39CCCC; --button-text:#001f3f; --border-color:#7FDBFF; --shadow-color:rgba(0,116,217,0.3); --shadow-color-hover:rgba(0,116,217,0.5); --glow-color:rgba(57,204,204,0.7); }
+  body.forest-theme { --bg-primary:#1b4332; --bg-secondary:#2d6a4f; --text-primary:#d8f3dc; --text-secondary:#b7e4c7; --button-bg:#40916c; --button-text:#fff; --border-color:#74c69d; --shadow-color:rgba(27,67,50,0.3); --shadow-color-hover:rgba(27,67,50,0.5); --glow-color:rgba(116,198,157,0.7); }
+  body.candy-theme { --bg-primary:#ffe6f0; --bg-secondary:#ffb3d9; --text-primary:#660033; --text-secondary:#993366; --button-bg:#ff66b2; --button-text:#fff; --border-color:#ff99cc; --shadow-color:rgba(255,102,178,0.3); --shadow-color-hover:rgba(255,102,178,0.5); --glow-color:rgba(255,153,204,0.7); }
+
+  body{ font-family:'Inter',sans-serif; background:var(--bg-primary); color:var(--text-primary); transition:background-color .5s,color .5s; }
+  .bg-primary{ background:var(--bg-primary); }
+  .bg-secondary{ background:var(--bg-secondary); }
+  .text-primary{ color:var(--text-primary); }
+  .text-secondary{ color:var(--text-secondary); }
+
+  :focus-visible { outline:2px dashed var(--glow-color); outline-offset:3px; }
+
+  .skip-link{ position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+  .skip-link:focus{ left:1rem; top:1rem; width:auto; height:auto; padding:.5rem .75rem; background:var(--bg-secondary); color:var(--text-primary); border-radius:.5rem; z-index:1000; }
+
+  #theme-toggle{ font-size:2rem; padding:.5rem 1rem; cursor:pointer; transition:transform .3s ease; }
+  #theme-toggle:hover{ transform:scale(1.2); }
+
+  .hero-bg{ background:linear-gradient(135deg,var(--bg-primary) 0%,var(--bg-secondary) 100%); position:relative; overflow:hidden; background-size:200% 200%; animation:gradientMove 30s ease infinite; }
+  @keyframes gradientMove{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+  .particle{ position:absolute; width:5px; height:5px; background:rgba(255,255,255,0.2); border-radius:50%; pointer-events:none; animation:floatParticle linear infinite; }
+  @keyframes floatParticle{ 0%{transform:translateY(0);} 100%{transform:translateY(-1000px);} }
+
+  .quote-card{ background:var(--bg-secondary); border:1px solid var(--border-color); transition:.5s; transform-origin:center; }
+  .button-shadow{ box-shadow:0 4px 6px var(--shadow-color), 0 1px 3px rgba(0,0,0,.1); transition:.3s; }
+
+  .cta-button{ position:relative; overflow:hidden; background:var(--button-bg); color:var(--button-text); border-radius:999px; transition:transform .3s, box-shadow .3s; animation:float 3s ease-in-out infinite; }
+  .cta-button:hover{ transform:translateY(-3px); box-shadow:0 6px 12px var(--glow-color); }
+  .cta-button[disabled]{ opacity:.7; cursor:not-allowed; }
+
+  .ripple{ position:absolute; border-radius:50%; transform:scale(0); animation:ripple .6s linear; background:rgba(255,255,255,.7); mix-blend-mode:overlay; pointer-events:none; }
+  @keyframes ripple{ to{ transform:scale(4); opacity:0; } }
+
+  .spinner{ width:1em; height:1em; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; display:inline-block; animation:spin .8s linear infinite; vertical-align:-.15em; margin-right:.5rem; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+
+  .animate-up{ animation:slideUp .8s forwards; }
+  .text-animate{ animation:fadeIn .8s forwards; }
+  @keyframes slideUp{ 0%{opacity:0; transform:translateY(20px);} 100%{opacity:1; transform:translateY(0);} }
+  @keyframes fadeIn{ 0%{opacity:0;} 100%{opacity:1;} }
+  @keyframes float{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-5px);} }
+
+  .hero-left img{
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    will-change: transform;
+  }
+  .hero-left img:hover{
+    transform: scale(1.05) rotateY(5deg) rotateX(5deg);
+    box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+  }
+
+  .gradient-text{ background:linear-gradient(90deg, var(--text-primary), var(--glow-color)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+footer p {
+  display: inline-block;
+  position: relative;
+}
+
+@keyframes wave {
+  0%, 100% { transform: translateX(-25%); }
+  50% { transform: translateX(25%); }
+}
+
+</style>
+</head>
+<body class="antialiased leading-relaxed">
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header class="bg-secondary text-primary py-4">
+  <div class="container mx-auto px-4 flex items-center justify-center gap-4">
+    <h1 class="text-3xl font-bold tracking-wide gradient-text">CAREER QUEST</h1>
+    <button id="theme-toggle" class="px-4 py-2 rounded-full text-sm font-medium" aria-label="Toggle theme" title="Press T to change theme">🌙</button>
+  </div>
+</header>
+
+<section class="relative overflow-hidden py-8 sm:py-12 hero-bg text-primary">
+  <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-12">
+    <div class="hero-left grid grid-cols-3 gap-4 justify-center flex-1">
+      <img src="assests/doc.jpg" alt="Doctor career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/coder.jpg" alt="Software developer career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/law.jpg" alt="Law career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/arch.jpg" alt="Architecture career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/art.jpg" alt="Artist career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/chef.jpg" alt="Chef career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/nature.jpg" alt="Environment career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/bbplayer.jpg" alt="Sports career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+      <img src="assests/pet.jpg" alt="Animal care career" class="w-40 h-40 object-cover rounded-md" loading="lazy">
+    </div>
+
+    <div class="hero-right text-center md:text-left flex-1">
+      <h2 class="text-4xl sm:text-6xl md:text-7xl font-bold mb-4 gradient-text">Not sure what to be?</h2>
+      <h3 class="text-2xl sm:text-4xl md:text-5xl font-semibold mb-8 text-secondary">Try before you choose.</h3>
+      <p class="text-lg sm:text-xl max-w-xl leading-relaxed text-primary mx-auto md:mx-0">
+        Young people often feel lost when thinking about their future.
+        We help you explore different careers in a fun, interactive way so you can find your path.
+      </p>
+    </div>
+  </div>
+</section>
+
+<main id="main" class="py-16 sm:py-20 bg-primary">
+  <div class="container mx-auto px-4 max-w-4xl">
+    <div class="text-center mb-10">
+      <h4 class="text-3xl sm:text-4xl font-bold mb-4 text-primary">Daily Inspiration</h4>
+      <p class="text-secondary max-w-2xl mx-auto">Sometimes a little wisdom can go a long way. Find your motivation with a quote just for you.</p>
+    </div>
+
+    <figure id="quote-card" class="quote-card p-6 rounded-lg shadow-lg text-center mx-auto max-w-xl" aria-live="polite">
+      <blockquote class="text-xl sm:text-2xl italic text-primary mb-4">
+        <p id="quote-text">"The future belongs to those who believe in the beauty of their dreams."</p>
+      </blockquote>
+      <figcaption class="text-secondary font-medium">— <span id="quote-author">Eleanor Roosevelt</span></figcaption>
+    </figure>
+  </div>
+</main>
+
+<div class="text-center my-12">
+  <a href="javascript:void(0);" id="create-button"
+     class="cta-button inline-block font-bold py-3 px-8 text-lg transition-all duration-300 transform button-shadow animate-up"
+     aria-label="Find your career"
+     style="animation-delay:0.7s;">
+     <span id="button-text">Find Your Career</span>
+  </a>
+</div>
+
+<footer class="bg-secondary text-primary py-8 text-center">
+  <div class="container mx-auto px-4">
+    <p>&copy; 2025 Career Quest. Team LMHA.</p>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const createButton = document.getElementById('create-button');
+  const themeToggle = document.getElementById('theme-toggle');
+  const body = document.body;
+
+  // Quotes
+  const quotes = [
+    { quote: "The best way to predict your future is to create it.", author: "Abraham Lincoln" },
+    { quote: "Choose a job you love, and you will never have to work a day in your life.", author: "Confucius" },
+    { quote: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+    { quote: "Develop a passion for learning. If you do, you will never cease to grow.", author: "Anthony J. D'Angelo" },
+    { quote: "Strive not to be a success, but rather to be of value.", author: "Albert Einstein" },
+    { quote: "Your time is limited, so don’t waste it living someone else’s life.", author: "Steve Jobs" }
+  ];
+
+  const quoteCard = document.getElementById('quote-card');
+  const quoteText = document.getElementById('quote-text');
+  const quoteAuthor = document.getElementById('quote-author');
+  let currentQuoteIndex = Math.floor(Math.random()*quotes.length);
+
+  function setQuote(i){
+    const q = quotes[i];
+    quoteText.style.transition = 'opacity .35s ease, transform .35s ease';
+    quoteText.style.opacity = 0;
+    quoteText.style.transform = 'scale(0.95)';
+    setTimeout(()=> {
+      quoteText.textContent = q.quote;
+      quoteAuthor.textContent = q.author;
+      quoteText.style.opacity = 1;
+      quoteText.style.transform = 'scale(1)';
+    }, 350);
+  }
+  setQuote(currentQuoteIndex);
+
+  let quoteInterval = setInterval(()=> {
+    currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+    setQuote(currentQuoteIndex);
+  }, 5000);
+
+  quoteCard.addEventListener('mouseenter', ()=> clearInterval(quoteInterval));
+  quoteCard.addEventListener('mouseleave', ()=> { quoteInterval = setInterval(()=> { currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length; setQuote(currentQuoteIndex); }, 5000); });
+
+  // Theme toggle
+  const themes = ["dark","light","sepia","ocean","forest","candy"];
+  function applyTheme(theme){
+    body.classList.remove("dark-theme","light-theme","sepia-theme","ocean-theme","forest-theme","candy-theme");
+    if(theme!=="dark") body.classList.add(theme+"-theme");
+    localStorage.setItem("theme", theme);
+    const icon =
+      theme==="dark" ? "🌑" :
+      theme==="light" ? "☀" :
+      theme==="sepia" ? "🎡" :
+      theme==="ocean" ? "🌊" :
+      theme==="forest" ? "🌲" : "🍭";
+    themeToggle.textContent = icon;
+  }
+  let currentTheme = localStorage.getItem("theme") || "dark";
+  applyTheme(currentTheme);
+
+  themeToggle.addEventListener('click', ()=>{
+    const idx = themes.indexOf(currentTheme);
+    currentTheme = themes[(idx+1) % themes.length];
+    applyTheme(currentTheme);
+  });
+
+  // CTA ripple + loading
+  function makeRipple(e, el){
+    const rect = el.getBoundingClientRect();
+    const circle = document.createElement('span');
+    const size = Math.max(rect.width, rect.height);
+    circle.className = 'ripple';
+    circle.style.width = circle.style.height = `${size}px`;
+    circle.style.left = `${e.clientX - rect.left - size/2}px`;
+    circle.style.top  = `${e.clientY - rect.top  - size/2}px`;
+    el.appendChild(circle);
+    circle.addEventListener('animationend', ()=> circle.remove());
+  }
+
+  function showLoadingAndGo(){
+    const original = createButton.innerHTML;
+    createButton.setAttribute('aria-busy','true');
+    createButton.setAttribute('disabled','true');
+    createButton.innerHTML = '<span class="spinner" aria-hidden="true"></span> Loading…';
+    setTimeout(()=> { window.location.href = "que.html"; }, 600);
+    setTimeout(()=> {
+      if (document.visibilityState === 'visible'){
+        createButton.innerHTML = original;
+        createButton.removeAttribute('disabled');
+        createButton.removeAttribute('aria-busy');
+      }
+    }, 2000);
+  }
+
+  createButton.addEventListener('click', (e)=>{
+    makeRipple(e, createButton);
+    showLoadingAndGo();
+  });
+
+  // Hero image parallax
+  const heroImages = document.querySelectorAll('.hero-left img');
+  const heroRight = document.querySelector('.hero-right');
+  window.addEventListener('scroll', ()=>{
+    const scrollY = window.scrollY;
+    heroImages.forEach(img=>{
+      img.style.transform = `scale(${1 + scrollY*0.0005}) rotateY(${scrollY*0.01}deg)`;
+    });
+    heroRight.style.transform = `translateY(${scrollY*0.1}px)`;
+  });
+
+  // Floating particles
+  const heroBg = document.querySelector('.hero-bg');
+  for(let i=0;i<15;i++){
+    const p = document.createElement('div');
+    p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.top=Math.random()*100+'%';
+    p.style.width=p.style.height=Math.random()*6+3+'px';
+    p.style.animationDuration=5+Math.random()*5+'s';
+    p.style.opacity=Math.random();
+    heroBg.appendChild(p);
+  }
+});
+</script>
+</body>
+</html>
